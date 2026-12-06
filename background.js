@@ -83,3 +83,42 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+
+// Fallback for sites the network rules can't catch.
+// x.com installs a service worker that answers page loads from its cache, and
+// in-app navigation only changes the URL with history.pushState; neither goes
+// through declarativeNetRequest. So also check each URL a tab moves to.
+
+// Same meaning as the rule's "||site" filter: the entry must start at the
+// beginning of the host or of one of its subdomain labels.
+function matchesEntry(url, site) {
+  const rest = url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
+  const hostEnd = rest.search(/[/?#]/);
+  const hostLen = hostEnd === -1 ? rest.length : hostEnd;
+  const s = site.toLowerCase();
+  const r = rest.slice(0, hostLen).toLowerCase() + rest.slice(hostLen);
+  for (let i = 0; i < hostLen; i++) {
+    if ((i === 0 || r[i - 1] === ".") && r.startsWith(s, i)) return true;
+  }
+  return false;
+}
+
+async function blockedEntryFor(url) {
+  if (!/^https?:/i.test(url)) return null;
+  const now = Date.now();
+  const { sites } = await chrome.storage.sync.get("sites");
+  return toEntries(sites)
+    .filter((e) => e.until == null || e.until > now)
+    .map((e) => normalize(e.site))
+    .find((site) => site && matchesEntry(url, site)) || null;
+}
+
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+  if (!changeInfo.url) return;
+  const site = await blockedEntryFor(changeInfo.url);
+  if (site) {
+    chrome.tabs.update(tabId, {
+      url: chrome.runtime.getURL("/blocked.html?url=" + encodeURIComponent(site))
+    });
+  }
+});
