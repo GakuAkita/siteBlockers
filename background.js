@@ -113,12 +113,32 @@ async function blockedEntryFor(url) {
     .find((site) => site && matchesEntry(url, site)) || null;
 }
 
+function showBlockedPage(tabId, site) {
+  return chrome.tabs.update(tabId, {
+    url: chrome.runtime.getURL("/blocked.html?url=" + encodeURIComponent(site))
+  });
+}
+
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
   if (!changeInfo.url) return;
   const site = await blockedEntryFor(changeInfo.url);
-  if (site) {
-    chrome.tabs.update(tabId, {
-      url: chrome.runtime.getURL("/blocked.html?url=" + encodeURIComponent(site))
-    });
-  }
+  if (site) showBlockedPage(tabId, site);
 });
+
+// Rules only act on new loads, so a page that was already open when its site
+// was added stays usable. Check every open tab against the list as well.
+async function blockOpenTabs() {
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    const url = tab.url || tab.pendingUrl;
+    if (!url) continue;
+    const site = await blockedEntryFor(url);
+    if (site) showBlockedPage(tab.id, site).catch(() => {});
+  }
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && changes.sites) blockOpenTabs();
+});
+chrome.runtime.onStartup.addListener(blockOpenTabs);
+chrome.runtime.onInstalled.addListener(blockOpenTabs);
