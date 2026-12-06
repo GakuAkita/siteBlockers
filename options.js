@@ -14,7 +14,8 @@ choice.addEventListener("change", () => {
 
 const EXTEND_OPTIONS = [
   ["0.5", "+30 min"], ["1", "+1 hour"], ["2", "+2 hours"], ["3", "+3 hours"],
-  ["6", "+6 hours"], ["12", "+12 hours"], ["24", "+24 hours"]
+  ["6", "+6 hours"], ["12", "+12 hours"], ["24", "+24 hours"],
+  ["48", "+2 days"], ["72", "+3 days"], ["168", "+7 days"]
 ];
 
 async function extend(siteName, hours, label) {
@@ -39,8 +40,10 @@ function normalize(entry) {
 
 function formatLeft(ms) {
   const totalMin = Math.max(1, Math.ceil(ms / 60000));
-  const h = Math.floor(totalMin / 60);
+  const d = Math.floor(totalMin / 1440);
+  const h = Math.floor((totalMin % 1440) / 60);
   const m = totalMin % 60;
+  if (d) return `${d}d ${h}h ${m}m`;
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 
@@ -75,7 +78,12 @@ async function render() {
     status.className = "status";
     if (isLocked(entry)) {
       status.classList.add("locked");
-      const ends = new Date(entry.until).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      // Show the date as well when the lock doesn't end today.
+      const end = new Date(entry.until);
+      const time = { hour: "2-digit", minute: "2-digit" };
+      const ends = end.toDateString() === new Date().toDateString()
+        ? end.toLocaleTimeString([], time)
+        : end.toLocaleString([], { month: "short", day: "numeric", ...time });
       status.textContent = `🔒 Locked — ${formatLeft(entry.until - Date.now())} left (until ${ends})`;
     } else {
       status.textContent = "No timer";
