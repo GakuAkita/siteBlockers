@@ -32,7 +32,7 @@ Click the **Site Blocker** icon in the toolbar to open the settings page. When y
 
 ### Block a site
 
-1. Pick a site in the pull-down. **YouTube** is selected by default. To block anything else, choose **Other site…** and type its address, for example `www.example.com`.
+1. Pick a site in the pull-down: **YouTube** (selected by default) or **X** (`x.com`). To block anything else, choose **Other site…** and type its address, for example `www.example.com`.
 2. Pick how long to block it:
    - **No timer:** blocked until you remove it. You can remove it at any time.
    - **30 minutes to 24 hours:** locked. You can't remove it until the time runs out.
