@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Site Blocker – Settings</title>
+  <link rel="icon" href="icons/icon32.png">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 620px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+    h1 img { width: 28px; height: 28px; }
+    p.hint { color: #666; font-size: 0.9rem; }
+    form { display: flex; gap: 8px; margin: 16px 0; }
+    input, select { padding: 8px; font-size: 1rem; border: 1px solid #bbb; border-radius: 6px; }
+    input, #site-choice { flex: 1; min-width: 0; }
+    [hidden] { display: none !important; }
+    button { padding: 8px 14px; font-size: 0.95rem; border: 0; border-radius: 6px; cursor: pointer; background: #d93025; color: #fff; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid #eee; }
+    .site { font-family: monospace; font-size: 1rem; }
+    .status { color: #666; font-size: 0.85rem; }
+    .status.locked { color: #d93025; }
+    li button { background: #eee; color: #333; flex-shrink: 0; }
+    li .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    li .actions select { padding: 4px; font-size: 0.85rem; }
+    li button.extend { background: #d93025; color: #fff; }
+    li button:disabled { cursor: not-allowed; opacity: 0.5; }
+    .empty { color: #888; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1><img src="icons/icon48.png" alt="">Blocked sites</h1>
+  <p class="hint">
+    Any page whose address starts with an entry below is blocked.
+    Examples: <code>www.youtube.com</code>, <code>www.reddit.com/r/all</code>.<br>
+    With a timer, the site stays blocked and <strong>can't be removed</strong> until the time runs out;
+    then it's unblocked automatically. Use <strong>Extend</strong> to add more time to a block.
+  </p>
+  <form id="add-form">
+    <select id="site-choice">
+      <option value="www.youtube.com" selected>YouTube (www.youtube.com)</option>
+      <option value="other">Other site…</option>
+    </select>
+    <input id="site-input" placeholder="www.example.com" autocomplete="off" hidden>
+    <select id="duration">
+      <option value="0">No timer (remove any time)</option>
+      <option value="0.5">30 minutes</option>
+      <option value="1" selected>1 hour</option>
+      <option value="2">2 hours</option>
+      <option value="3">3 hours</option>
+      <option value="4">4 hours</option>
+      <option value="6">6 hours</option>
+      <option value="8">8 hours</option>
+      <option value="12">12 hours</option>
+      <option value="24">24 hours</option>
+    </select>
+    <button type="submit">Block</button>
+  </form>
+  <ul id="site-list"></ul>
+  <script src="options.js"></script>
+</body>
+</html>
